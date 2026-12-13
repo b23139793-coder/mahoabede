@@ -1,184 +1,170 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>L3AQUl ENCRYPTOR V5</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#080811;color:white;font-family:Arial;padding:15px}
-.main{max-width:700px;margin:auto}
-header{text-align:center;padding:25px}
-.logo{font-size:38px;font-weight:900;background:linear-gradient(90deg,#a855f7,#00d5ff,#ec38ff);background-clip:text;color:transparent}
-.sub{color:#888;font-size:11px;letter-spacing:3px;margin-top:8px}
-.panel{background:#12121e;border:1px solid #35254d;border-radius:14px;padding:17px;margin-bottom:15px}
-h3{font-size:13px;color:#c084fc}
-label{display:block;color:#aaa;font-size:12px;margin:13px 0 7px}
-input,textarea{width:100%;padding:13px;background:#080812;color:white;border:1px solid #45345d;border-radius:9px;outline:none}
-textarea{height:200px;resize:vertical;font-family:monospace;color:#c4a5ff}
-input[type=file]{font-size:12px}
-.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.level{padding:14px 5px;text-align:center;background:#1a1728;border:1px solid #45345d;border-radius:9px;cursor:pointer}
-.level.active{background:#392052;border-color:#bb70ff}
-.level b{display:block;color:#d7a0ff}
-.level small{color:#999;font-size:10px}
-button{padding:13px;border:0;border-radius:9px;color:white;font-weight:bold;cursor:pointer;background:#29213b}
-.primary{width:100%;margin-top:15px;background:linear-gradient(100deg,#8129d7,#304ce0)}
-.row{display:flex;gap:9px;margin-top:12px}
-.row button{flex:1}
-.status{font-size:12px;color:#00d5ff;margin-top:12px}
-.small{font-size:11px;color:#888;line-height:1.6}
-.bar{height:7px;background:#292039;border-radius:10px;margin-top:12px;overflow:hidden}
-.fill{height:100%;width:0;background:linear-gradient(90deg,#a855f7,#00d5ff)}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Layer Zlib & AES Obfuscator</title>
+    <!-- Thư viện Zlib (Pako) và CryptoJS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f172a; color: #f8fafc; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        h2 { color: #38bdf8; }
+        textarea { width: 100%; height: 180px; background: #1e293b; color: #a5f3fc; border: 1px solid #334155; border-radius: 8px; padding: 12px; font-family: monospace; margin-bottom: 15px; box-sizing: border-box; }
+        .controls { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 15px; background: #1e293b; padding: 15px; border-radius: 8px; }
+        label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        input[type="number"] { width: 60px; background: #0f172a; color: white; border: 1px solid #475569; padding: 4px; border-radius: 4px; }
+        button { background: #0284c7; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        button:hover { background: #0369a1; }
+    </style>
 </head>
 <body>
-<div class="main">
 
-<header>
- <div class="logo">L3AQUl</div>
- <b>LUАU ENCRYPTOR V5</b>
- <div class="sub">MAXIMUM CODE PROTECTION</div>
-</header>
+<div class="container">
+    <h2>🛡️ Trình Mã Hóa Đa Lớp (Zlib + XOR + Anti-Debug)</h2>
+    <p>Nhập mã nguồn Python cần bảo vệ:</p>
+    <textarea id="inputCode" placeholder="print('Hello World!')&#10;for i in range(5):&#10;    print(i)"></textarea>
 
-<div class="panel">
-<h3>01 / IMPORT SCRIPT</h3>
+    <div class="controls">
+        <label>Số vòng nén Zlib: <input type="number" id="zlibRounds" value="3" min="1" max="10"></label>
+        <label><input type="checkbox" id="useXor" checked> Mã hóa khóa động XOR</label>
+        <label><input type="checkbox" id="antiDebug" checked> Chống Debug / Trace</label>
+        <label><input type="checkbox" id="junkCode" checked> Chèn mã rác (Junk Code)</label>
+        <button onclick="protectCode()">MÃ HÓA NGAY</button>
+    </div>
 
-<label>UPLOAD FILE</label>
-<input type="file" id="file" accept=".txt,.lua,.luau">
-
-<label>OR PASTE LUAU CODE</label>
-<textarea id="source" placeholder="Paste your Lua / Luau code..."></textarea>
-
-<label>TÊN SCRIPT / TÊN FILE</label>
-<input id="filename" placeholder="Ví dụ: MyScript">
-</div>
-
-<div class="panel">
-<h3>02 / ENCRYPTION LEVEL</h3>
-<div class="levels">
- <div class="level active" data-level="1"><b>LEVEL 1</b><small>BASIC</small></div>
- <div class="level" data-level="2"><b>LEVEL 2</b><small>ADVANCED</small></div>
- <div class="level" data-level="3"><b>LEVEL 3</b><small>MAXIMUM</small></div>
-</div>
-<p class="small" id="desc">Level 1 - Làm gọn code, giữ nguyên cấu trúc.</p>
-<button class="primary" id="encrypt">✦ ENCRYPT & UPLOAD</button>
-<div class="bar"><div class="fill" id="fill"></div></div>
-<div class="status" id="status">SYSTEM READY</div>
-</div>
-
-<div class="panel">
-<h3>03 / ENCRYPTED CODE</h3>
-<textarea id="output" readonly placeholder="Encrypted code..."></textarea>
-<div class="row">
- <button onclick="copyText('output')">COPY CODE</button>
- <button onclick="downloadCode()">DOWNLOAD TXT</button>
-</div>
-</div>
-
-<div class="panel">
-<h3>04 / AUTO LOADSTRING</h3>
-<p class="small">Domain cố định: mahoabede.vercel.app</p>
-
-<label>LOADSTRING OUTPUT</label>
-<textarea id="loader" readonly style="height:100px" placeholder="Loadstring sẽ được tạo sau khi upload thành công"></textarea>
-
-<button class="primary" onclick="copyText('loader')">COPY LOADSTRING</button>
-</div>
-
+    <p>Kết quả (Mã đã được bảo vệ):</p>
+    <textarea id="outputCode" readonly placeholder="Mã bảo vệ sẽ xuất hiện ở đây..."></textarea>
+    <button onclick="copyResult()">Sao chép kết quả</button>
 </div>
 
 <script>
-const DOMAIN='https://mahoabede.vercel.app';
-const $=id=>document.getElementById(id);
-let level=1,encrypted='',scriptUrl='';
+    // Hàm chuyển Uint8Array sang Base64 an toàn
+    function uint8ToBase64(u8Arr) {
+        let CHUNK_SIZE = 0x8000;
+        let index = 0;
+        let length = u8Arr.length;
+        let result = '';
+        let slice;
+        while (index < length) {
+            slice = u8Arr.subarray(index, Math.min(index + CHUNK_SIZE, length));
+            result += String.fromCharCode.apply(null, slice);
+            index += CHUNK_SIZE;
+        }
+        return btoa(result);
+    }
 
-document.querySelectorAll('.level').forEach(el=>{
- el.onclick=()=>{
-  document.querySelectorAll('.level').forEach(x=>x.classList.remove('active'));
-  el.classList.add('active');
-  level=Number(el.dataset.level);
-  $('desc').textContent=[
-   '',
-   'Level 1 - Làm gọn code, giữ nguyên cấu trúc.',
-   'Level 2 - Xử lý làm rối nâng cao.',
-   'Level 3 - Chế độ maximum.'
-  ][level];
- };
-});
+    // Tạo khóa ngẫu nhiên
+    function generateKey(length) {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+        let key = [];
+        for (let i = 0; i < length; i++) {
+            key.push(chars.charCodeAt(Math.floor(Math.random() * chars.length)));
+        }
+        return key;
+    }
 
-$('file').onchange=async()=>{
- const f=$('file').files[0];
- if(!f)return;
- $('source').value=await f.text();
- if(!$('filename').value){
-  $('filename').value=f.name.replace(/\.[^.]+$/,'');
- }
- $('status').textContent='FILE LOADED';
-};
+    // Mã hóa XOR trên mảng byte
+    function xorBytes(dataUint8, keyArray) {
+        let result = new Uint8Array(dataUint8.length);
+        for (let i = 0; i < dataUint8.length; i++) {
+            result[i] = dataUint8[i] ^ keyArray[i % keyArray.length];
+        }
+        return result;
+    }
 
-$('encrypt').onclick=async()=>{
- const source=$('source').value;
- const name=$('filename').value.trim();
+    // Tạo tên biến ngẫu nhiên khó đọc (I, l, 1, O, 0)
+    function randomVarName(len = 12) {
+        const chars = 'Il1O0_';
+        let name = '_';
+        for (let i = 0; i < len; i++) {
+            name += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return name + Math.floor(Math.random() * 999);
+    }
 
- if(!source.trim())return alert('Nhập code Luau!');
- if(!name)return alert('Nhập tên script!');
+    function protectCode() {
+        const rawCode = document.getElementById('inputCode').value;
+        if (!rawCode.trim()) return alert("Vui lòng nhập code!");
 
- $('encrypt').disabled=true;
- $('fill').style.width='20%';
- $('status').textContent='UPLOADING...';
+        const rounds = parseInt(document.getElementById('zlibRounds').value) || 3;
+        const useXor = document.getElementById('useXor').checked;
+        const antiDebug = document.getElementById('antiDebug').checked;
+        const junkCode = document.getElementById('junkCode').checked;
 
- try{
-  // API cần được triển khai trên Vercel.
-  const res=await fetch('/api/upload',{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({name,source,level})
-  });
+        let encoder = new TextEncoder();
+        let dataBytes = encoder.encode(rawCode);
 
-  const data=await res.json();
-  if(!res.ok)throw Error(data.error||'Upload failed');
+        // 1. Nén Zlib vòng đầu tiên
+        dataBytes = pako.deflate(dataBytes);
 
-  if(!data.code||!data.url)throw Error('API response không hợp lệ');
+        // 2. Mã hóa XOR nếu được chọn
+        let keyArray = [];
+        if (useXor) {
+            keyArray = generateKey(16);
+            dataBytes = xorBytes(dataBytes, keyArray);
+        }
 
-  encrypted=data.code;
-  scriptUrl=new URL(data.url,DOMAIN).href;
+        // 3. Nén Zlib + Base64 nhiều vòng
+        let payload = uint8ToBase64(dataBytes);
+        for (let i = 0; i < rounds; i++) {
+            let compressed = pako.deflate(encoder.encode(payload));
+            payload = uint8ToBase64(compressed);
+        }
 
-  $('output').value=encrypted;
-  $('loader').value=
-   'loadstring(game:HttpGet("'+scriptUrl+'"))()';
+        // Tạo tên biến ngẫu nhiên cho Loader
+        const vZlib = randomVarName();
+        const vB64 = randomVarName();
+        const vSys = randomVarName();
+        const vData = randomVarName();
+        const vKey = randomVarName();
+        const vDec = randomVarName();
 
-  $('fill').style.width='100%';
-  $('status').textContent='UPLOAD SUCCESS • LEVEL '+level;
- }catch(e){
-  $('status').textContent='UPLOAD ERROR';
-  alert('Không thể upload: '+e.message+
-   '\nKiểm tra API và database Vercel.');
- }finally{
-  $('encrypt').disabled=false;
- }
-};
+        let stub = `# Protected by Multi-Layer Zlib Obfuscator\n`;
+        stub += `import zlib as ${vZlib}, base64 as ${vB64}, sys as ${vSys}\n`;
 
-async function copyText(id){
- const value=$(id).value;
- if(!value)return alert('Chưa có dữ liệu!');
- try{
-  await navigator.clipboard.writeText(value);
-  alert('Đã sao chép!');
- }catch(e){alert('Không thể sao chép!');}
-}
+        // Lớp chống Debug (Kiểm tra sys.gettrace)
+        if (antiDebug) {
+            stub += `if ${vSys}.gettrace() is not None:\n    ${vSys}.exit(1)\n`;
+        }
 
-function downloadCode(){
- if(!encrypted)return alert('Chưa có code!');
- const blob=new Blob([encrypted],{type:'text/plain'});
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');
- a.href=url;
- a.download=($('filename').value||'L3AQUl')+'.luau';
- a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
+        // Chèn mã rác đánh lừa người đọc
+        if (junkCode) {
+            const junkVar = randomVarName();
+            stub += `${junkVar} = [x**2 for x in range(50) if x % 2 == 0]\n`;
+        }
+
+        // Lưu Payload
+        stub += `${vData} = "${payload}"\n`;
+
+        // Vòng lặp giải nén Zlib
+        stub += `for _ in range(${rounds}):\n`;
+        stub += `    ${vData} = ${vZlib}.decompress(${vB64}.b64decode(${vData})).decode('utf-8')\n`;
+        stub += `${vData} = ${vB64}.b64decode(${vData})\n`;
+
+        // Giải mã XOR nếu có (Giấu key dưới dạng mảng số nguyên toán học)
+        if (useXor) {
+            // Biến đổi key thành phép cộng để tránh scan chuỗi
+            const obfuscatedKey = keyArray.map(k => `(${k - 7}+7)`).join(',');
+            stub += `${vKey} = [${obfuscatedKey}]\n`;
+            stub += `${vData} = bytes([${vData}[i] ^ ${vKey}[i % len(${vKey})] for i in range(len(${vData}))])\n`;
+        }
+
+        // Giải nén lớp cuối và thực thi
+        stub += `${vDec} = ${vZlib}.decompress(${vData}).decode('utf-8')\n`;
+        stub += `exec(compile(${vDec}, '<string>', 'exec'))\n`;
+
+        document.getElementById('outputCode').value = stub;
+    }
+
+    function copyResult() {
+        const out = document.getElementById('outputCode');
+        out.select();
+        document.execCommand('copy');
+        alert("Đã sao chép code!");
+    }
 </script>
+
 </body>
 </html>
